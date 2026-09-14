@@ -1,0 +1,68 @@
+import org.junit.Before;
+import org.junit.Test;
+import praktikum.Bun;
+import praktikum.Burger;
+import praktikum.Ingredient;
+import praktikum.IngredientType;
+
+import java.util.regex.Pattern;
+
+import static org.junit.Assert.*;
+
+public class BurgerReceiptTest {
+
+    private static final String BUN_NAME = "Краторная булка N-200i";
+    private static final String SAUCE_NAME = "Соус Spicy-X";
+    private static final String FILLING_NAME = "Мясо бессмертных моллюсков Protostomia";
+
+    private static final String LS = System.lineSeparator();
+
+    private String receipt;
+
+    @Before
+    public void setUp() {
+        Burger burger = new Burger();
+        burger.setBuns(new Bun(BUN_NAME, 100f));
+        burger.addIngredient(new Ingredient(IngredientType.SAUCE, SAUCE_NAME, 30f));
+        burger.addIngredient(new Ingredient(IngredientType.FILLING, FILLING_NAME, 20f));
+        receipt = burger.getReceipt();
+    }
+
+    @Test
+    public void receiptStartWithBunNameLine() {
+        String bunLine = String.format("(==== %s ====)", BUN_NAME);
+        assertTrue("чек должен начинаться со строки с именем булки",
+                receipt.startsWith(bunLine + LS));
+    }
+
+    @Test
+    public void receiptContainBunNameTwice() {
+        int count = receipt.split(Pattern.quote(BUN_NAME), -1).length - 1;
+        assertEquals("имя булки должно встречаться ровно дважды", 2, count);
+    }
+
+    @Test
+    public void receiptSauceInLowerCase() {
+        assertTrue("тип SAUCE должен быть в нижнем регистре",
+                receipt.contains("= sauce " + SAUCE_NAME + " ="));
+    }
+
+    @Test
+    public void receiptFillingInLowerCase() {
+        assertTrue("тип FILLING должен быть в нижнем регистре",
+                receipt.contains("= filling " + FILLING_NAME + " ="));
+    }
+
+    @Test
+    public void receiptHaveEmptyLineBeforePrice() {
+        assertTrue("перед строкой Price должна быть пустая строка",
+                receipt.contains(LS + LS + "Price:"));
+    }
+
+    @Test
+    public void receiptFormatPriceWithSixDecimalPlaces() {
+        Pattern pricePattern = Pattern.compile("Price: \\d+[.,]\\d{6}");
+        assertTrue("цена должна быть отформатирована через %f (6 знаков после разделителя)",
+                pricePattern.matcher(receipt).find());
+    }
+}
