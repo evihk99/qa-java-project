@@ -1,5 +1,8 @@
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 import praktikum.Bun;
 import praktikum.Burger;
 import praktikum.Ingredient;
@@ -8,7 +11,10 @@ import praktikum.IngredientType;
 import java.util.regex.Pattern;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+@RunWith(MockitoJUnitRunner.class)
 public class BurgerReceiptTest {
 
     private static final String BUN_NAME = "Краторная булка N-200i";
@@ -19,13 +25,25 @@ public class BurgerReceiptTest {
 
     private String receipt;
 
+    @Mock
+    private Bun bun;
+
     @Before
     public void setUp() {
+        when(bun.getName()).thenReturn(BUN_NAME);
+
         Burger burger = new Burger();
-        burger.setBuns(new Bun(BUN_NAME, 100f));
-        burger.addIngredient(new Ingredient(IngredientType.SAUCE, SAUCE_NAME, 30f));
-        burger.addIngredient(new Ingredient(IngredientType.FILLING, FILLING_NAME, 20f));
+        burger.setBuns(bun);
+        burger.addIngredient(mockIngredient(IngredientType.SAUCE, SAUCE_NAME));
+        burger.addIngredient(mockIngredient(IngredientType.FILLING, FILLING_NAME));
         receipt = burger.getReceipt();
+    }
+
+    private Ingredient mockIngredient(IngredientType type, String name) {
+        Ingredient ingredient = mock(Ingredient.class);
+        when(ingredient.getType()).thenReturn(type);
+        when(ingredient.getName()).thenReturn(name);
+        return ingredient;
     }
 
     @Test

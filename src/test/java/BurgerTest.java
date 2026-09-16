@@ -12,10 +12,10 @@ import static org.junit.Assert.*;
 public class BurgerTest {
 
     @Mock
-    private Ingredient ingredient1;
+    private Ingredient firstIngredient;
 
     @Mock
-    private Ingredient ingredient2;
+    private Ingredient secondIngredient;
 
     private Burger burger;
 
@@ -26,22 +26,22 @@ public class BurgerTest {
 
     @Test
     public void addIngredientTest() {
-        burger.addIngredient(ingredient1);
+        burger.addIngredient(firstIngredient);
         assertEquals(1, burger.ingredients.size());
 
     }
 
     @Test
     public void removeIngredientTest() {
-        burger.addIngredient(ingredient1);
+        burger.addIngredient(firstIngredient);
         burger.removeIngredient(0);
         assertEquals(0, burger.ingredients.size());
     }
 
     @Test
     public void moveIngredientCountTest() {
-        burger.addIngredient(ingredient1);
-        burger.addIngredient(ingredient2);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
 
         burger.moveIngredient(0, 1);
 
@@ -50,11 +50,11 @@ public class BurgerTest {
 
     @Test
     public void moveIngredientIndexTest() {
-        burger.addIngredient(ingredient1);
-        burger.addIngredient(ingredient2);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
 
         burger.moveIngredient(0, 1);
 
-        assertSame(ingredient1, burger.ingredients.get(1));
+        assertSame(firstIngredient, burger.ingredients.get(1));
     }
 }

@@ -1,11 +1,14 @@
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
 import praktikum.Bun;
 import praktikum.Burger;
 import praktikum.Ingredient;
-import praktikum.IngredientType;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -13,9 +16,17 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @RunWith(Parameterized.class)
 public class BurgerGetPriceTest {
+
+    @Rule
+    public MockitoRule mockitoRule = MockitoJUnit.rule();
+
+    @Mock
+    private Bun bun;
 
     private final float bunPrice;
     private final List<Float> ingredientPrices;
@@ -49,12 +60,19 @@ public class BurgerGetPriceTest {
 
     @Test
     public void getPriceTest() {
-        burger.setBuns(new Bun("булка", bunPrice));
+        when(bun.getPrice()).thenReturn(bunPrice);
+        burger.setBuns(bun);
 
         for (Float price : ingredientPrices) {
-            burger.addIngredient(new Ingredient(IngredientType.SAUCE, "ингредиент", price));
+            burger.addIngredient(mockIngredient(price));
         }
 
         assertEquals(expectedPrice, burger.getPrice(), 0.0001f);
+    }
+
+    private Ingredient mockIngredient(float price) {
+        Ingredient ingredient = mock(Ingredient.class);
+        when(ingredient.getPrice()).thenReturn(price);
+        return ingredient;
     }
 }
